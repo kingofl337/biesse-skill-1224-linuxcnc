@@ -339,3 +339,14 @@ QLabel#lbl_drill_mode, QLabel#lbl_drill_block, QLabel#lbl_drill_online {
 }
 QLabel#lbl_drill_note { color: #9fb59a; font-size: 9pt; }
 QWidget#page_drills QPushButton { font-size: 11pt; }
+QFrame#frame_drill_head {
+    background: #0f1a0f;
+    border: 2px solid #3c5a37;
+    border-radius: 6px;
+}
+QFrame#frame_drill_head QPushButton {
+    border-radius: 28px;
+    font-size: 14pt;
+    font-weight: bold;
+}
+QLabel#lbl_drill_axis_x, QLabel#lbl_drill_axis_y { color: #9fb59a; font-size: 10pt; }

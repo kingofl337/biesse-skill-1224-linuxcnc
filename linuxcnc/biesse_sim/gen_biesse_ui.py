@@ -385,8 +385,16 @@ page_debug = box("QWidget", "page_debug", L("QVBoxLayout", "lay_page_debug", [
 
 # ---------------------------------------------------------- Drill bank page (opened from DEBUG)
 # Manual control of the BH10 drill block valves (biesse_valves.py manual mode).
-drill_buttons = [(btn("btn_drill_%d" % n, "DRILL\n%d" % n, h=120, w=150, checkable=True),
-                  (n - 1) // 5, (n - 1) % 5) for n in range(1, 11)]
+# Layout as on the drill head: 1, 2, 6, 7, 8, 9, 10 in a row along Y (32 mm pitch); 3, 4, 5 in a row
+# along X in line with 2. Grid: (row = Y position, column = X position); round buttons (QSS).
+DRILL_POS = {1: (0, 3), 2: (1, 3), 6: (2, 3), 7: (3, 3), 8: (4, 3), 9: (5, 3), 10: (6, 3),
+             3: (1, 2), 4: (1, 1), 5: (1, 0)}
+drill_buttons = [(btn("btn_drill_%d" % n, str(n), h=80, w=80, checkable=True), r + 1, c)
+                 for n, (r, c) in sorted(DRILL_POS.items())]
+drill_buttons += [
+    (lbl("lbl_drill_axis_x", "X   (32 mm pitch)"), 0, 0, 1, 4),
+    (lbl("lbl_drill_axis_y", "Y"), 1, 4, 7, 1),
+]
 page_drills = box("QWidget", "page_drills", L("QVBoxLayout", "lay_page_drills", [
     lbl("lbl_drills_title", "Drill Bank"),
     L("QHBoxLayout", "lay_drills_status", [
@@ -395,14 +403,18 @@ page_drills = box("QWidget", "page_drills", L("QVBoxLayout", "lay_page_drills", 
         lbl("lbl_drill_online", "", mins=(260, 56), maxs=(260, 56)),
         "stretch",
     ], spacing=16),
-    L("QHBoxLayout", "lay_drills_ctrl", [
-        btn("btn_drill_manual", "MANUAL\nCONTROL", h=90, w=220, checkable=True),
-        btn("btn_drill_block_down", "BLOCK\nDOWN", h=90, w=200),
-        btn("btn_drill_block_up", "BLOCK\nUP", h=90, w=200),
-        btn("btn_drill_all_up", "ALL UP", h=90, w=200),
+    L("QHBoxLayout", "lay_drills_head", [
+        box("QFrame", "frame_drill_head", L("QGridLayout", "grid_drills", drill_buttons, spacing=12,
+                                            margins=16)),
+        L("QVBoxLayout", "lay_drills_ctrl", [
+            btn("btn_drill_manual", "MANUAL\nCONTROL", h=90, w=240, checkable=True),
+            btn("btn_drill_block_down", "BLOCK\nDOWN", h=90, w=240),
+            btn("btn_drill_block_up", "BLOCK\nUP", h=90, w=240),
+            btn("btn_drill_all_up", "ALL UP", h=90, w=240),
+            "stretch",
+        ], spacing=16),
         "stretch",
-    ], spacing=16),
-    L("QGridLayout", "grid_drills", drill_buttons, spacing=16),
+    ], spacing=30),
     lbl("lbl_drill_note", "Manual control works with the machine off. It ends when you leave this page "
         "or a program starts. The block will not go down while the router spindle runs."),
     "stretch",
