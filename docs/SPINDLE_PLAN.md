@@ -28,6 +28,17 @@ controlword because P412 = 1.
 - **P388 CAN error behaviour = 0 (no reaction)**: on bus loss the spindle keeps running.
 - P392 = 2: stop by ramp. Heartbeat/guarding all 0.
 
+## Settings written to the drive (2026-12-22, with the user's OK)
+
+| Parameter | Was | Now | Why |
+|---|---|---|---|
+| P388 CAN error behaviour | 0 (no reaction) | **3** (quick stop) | stop the spindle if LinuxCNC/CAN dies |
+| 0x1016:1 heartbeat consumer | 0 | **node 1, 500 ms** | LinuxCNC must send heartbeat 0x701 every ~100 ms (tested: drive faults 0x2301 when it stops, with P388 = 1) |
+| P613 current limit, data sets 1–4 | 58.0 / 20.0 / 50.0 / 50.0 A | **6.0 A** | machine runs on a 20 A / 208 V breaker stepped up to ~408 V (~7.2 kVA); the drive lowers its frequency to hold the limit instead of tripping the breaker. Raise after measuring. |
+
+Wiring: user jumpered AS14 → AS16 across old output O.17, so S2IND is on whenever the safety relay AP1K1 is
+(E-stop drops it and the drive mains contactor AS1K1).
+
 ## Steps
 
 ### 1. Prerequisites (no spindle motion)
