@@ -349,4 +349,6 @@ QFrame#frame_drill_head QPushButton {
     font-size: 18pt;
     font-weight: bold;
 }
-QLabel#lbl_drill_axis_x, QLabel#lbl_drill_axis_y { color: #9fb59a; font-size: 13pt; }
+QLabel#lbl_drill_axis_x, QLabel#lbl_drill_axis_y { color: #d8e6d2; font-size: 16pt; font-weight: bold;
+    qproperty-alignment: AlignCenter; }
+QLabel#lbl_drill_pitch { color: #9fb59a; font-size: 13pt; }
