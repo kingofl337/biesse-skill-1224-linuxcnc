@@ -120,3 +120,16 @@ net estop => iocontrol.0.emc-enable-in
 
 net tool-change iocontrol.0.tool-change => iocontrol.0.tool-changed
 net tool-prep   iocontrol.0.tool-prepare => iocontrol.0.tool-prepared
+
+#-------- spindle VFD (Bonfiglioli ACT401, CANopen node 91 on can0 at 500 kbit/s) --------
+# biesse_vfd.py runs the spindle from LinuxCNC and publishes its live values (vfd.* pins).
+# Settings: [SPINDLE_VFD] in the INI. E-stop is hardware (the safety relay drops the drive's
+# mains contactor and its S2IND enable); on CAN/LinuxCNC loss the drive quick-stops itself
+# (heartbeat 500 ms, P388 = 3). Needs can0 up before LinuxCNC starts.
+loadusr -Wn vfd python3 biesse_vfd.py --control
+net vfd-enable       motion.motion-enabled   => vfd.enable
+net spindle-on       spindle.0.on            => vfd.spindle-on
+net spindle-rpm-cmd  spindle.0.speed-out-abs => vfd.speed-cmd-rpm
+net spindle-rps-fb   vfd.speed-fb-rps        => spindle.0.speed-in
+net spindle-at-speed vfd.at-speed            => spindle.0.at-speed
+net spindle-fault    vfd.alarm               => spindle.0.amp-fault-in

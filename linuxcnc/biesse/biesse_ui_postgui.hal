@@ -9,7 +9,4 @@
 # sensor has a pin again.
 #net probe-in  nyx.0.servo-?? => motion.probe-input
 
-# Spindle VFD (Bonfiglioli ACT401, CANopen node 91 on can0 at 500 kbit/s): READ-ONLY monitor.
-# Publishes vfd.* pins (speed, current, voltage, power, torque, DC bus, state, fault) for the
-# RUN page spindle row and the DEBUG page. It never writes to the drive. Needs can0 up.
-loadusr -Wn vfd python3 biesse_vfd.py
+# Spindle VFD: loaded in biesse.hal (biesse_vfd.py --control), shared with AXIS.
