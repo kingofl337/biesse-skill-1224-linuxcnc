@@ -141,6 +141,9 @@ def configure(sdo, cfg, log):
                (int(cfg["HEARTBEAT_NODE"]) << 16) | int(cfg["HEARTBEAT_MS"]), 4)
         ensure("P388 CAN error behaviour", 0x2000 + 388, 0, int(cfg["BUS_LOSS"]), 2)
         ensure("P414 data set selection", 0x2000 + 414, 0, ds, 2)
+        # speed from the CANopen target velocity (reference line value) only, not the drive's
+        # internal reference channel (Biesse had 1 = internal: fixed frequency 1 = 0 Hz)
+        ensure("P434 ramp set-point (ds%d)" % ds, 0x2000 + 434, ds, 2, 2)
         ensure("P420 acceleration (ds%d, 0.01 Hz/s)" % ds, 0x2000 + 420, ds, int(round(cfg["ACCEL"] * 100)), 4)
         ensure("P421 deceleration (ds%d, 0.01 Hz/s)" % ds, 0x2000 + 421, ds, int(round(cfg["DECEL"] * 100)), 4)
     finally:

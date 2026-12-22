@@ -34,10 +34,18 @@ controlword because P412 = 1.
 |---|---|---|---|
 | P388 CAN error behaviour | 0 (no reaction) | **3** (quick stop) | stop the spindle if LinuxCNC/CAN dies |
 | 0x1016:1 heartbeat consumer | 0 | **node 1, 500 ms** | LinuxCNC must send heartbeat 0x701 every ~100 ms (tested: drive faults 0x2301 when it stops, with P388 = 1) |
-| P613 current limit, data sets 1–4 | 58.0 / 20.0 / 50.0 / 50.0 A | **6.0 A** | machine runs on a 20 A / 208 V breaker stepped up to ~408 V (~7.2 kVA); the drive lowers its frequency to hold the limit instead of tripping the breaker. Raise after measuring. |
+| P613 current limit, data sets 1–4 | 58.0 / 20.0 / 50.0 / 50.0 A | **16.0 A** (6 A stalled the spindle: it needs ~14 A magnetizing, mostly reactive) | machine runs on a 20 A / 208 V breaker stepped up to ~408 V (~7.2 kVA); the drive lowers its frequency to hold the limit instead of tripping the breaker. 16 A caps roughly 4 kW real power at full voltage; watch the kW readout, not the amps. |
 
 Wiring: user jumpered AS14 → AS16 across old output O.17, so S2IND is on whenever the safety relay AP1K1 is
 (E-stop drops it and the drive mains contactor AS1K1).
+| P434 ramp set-point, data set 3 | 1 (internal reference: fixed frequency = 0 Hz) | **2** (reference line value = CANopen 0x6042) | so the drive follows LinuxCNC's speed; biesse_vfd.py checks it at start-up |
+| P414 data set, P420/P421 ds3 | 0 → ds1; 5.00 Hz/s | **3**; **40.00 Hz/s** | written by biesse_vfd.py at start-up from [SPINDLE_VFD] |
+
+Second jumper: user jumpered AG144 → SA13 across old output O.13 ("enable slot 1"), which energizes the spindle
+output contactor SA1K1 (sheet 1110) whenever the safety relay is on; E-stop drops it.
+
+**First spins 2026-12-22:** M3 S1000 and S3000 work. At 3000 rpm: 100 Hz, ~101 V, ~8 A, 0.1–0.3 kW unloaded,
+0 → 3000 rpm in ~3 s, at-speed reported.
 
 ## Steps
 
