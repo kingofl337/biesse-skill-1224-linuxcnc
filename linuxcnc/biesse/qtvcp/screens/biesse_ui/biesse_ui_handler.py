@@ -56,6 +56,10 @@ DEBUG_PINS = (
                                "dc-bus", "error-count")])
 # RUN page spindle row: VFD state from the statusword (DS402, Bonfiglioli ACT)
 VFD_STATE_STYLE = {"running": "color: #7be08f;", "fault": "color: #ff6b6b;", "offline": "color: #6f8a6a;"}
+# spindle kW against the machine's supply ([SPINDLE_VFD] POWER_WARN_KW / POWER_ALARM_KW /
+# POWER_ALARM_SECS): yellow above warn, red above alarm, an ALARMS entry if red that long
+POWER_WARN_STYLE = "background: #f2c94c; color: #000000;"
+POWER_ALARM_STYLE = "background: #d92d2d; color: #ffffff;"
 # CONFIG page: jog speed slider setting at start-up (mm/min)
 JOG_SECTION = "BIESSE_JOG"
 
@@ -271,6 +275,12 @@ class HandlerClass:
         STATUS.connect('tool-in-spindle-changed', lambda w, tool: self.remember_tool(tool))
         self.tool_asked = False
         self.vfd_fault_logged = 0
+        self.power_warn = float(INFO.INI.find("SPINDLE_VFD", "POWER_WARN_KW") or 3.0)
+        self.power_alarm = float(INFO.INI.find("SPINDLE_VFD", "POWER_ALARM_KW") or 4.0)
+        self.power_alarm_secs = float(INFO.INI.find("SPINDLE_VFD", "POWER_ALARM_SECS") or 3.0)
+        self.power_high_since = None
+        self.power_alarm_logged = False
+        self.power_style = None
         # tool from the start-up prompt: MDI is refused until homed, so set it then
         self.pending_tool = None
         STATUS.connect('all-homed', lambda w: self.apply_pending_tool())
@@ -735,6 +745,25 @@ class HandlerClass:
             ACTION.OPEN_PROGRAM(f)
 
     # ------------------------------------------------------------ periodic
+    def check_power(self, kw):
+        # colour the spindle kW box and log a supply-load alarm once per episode
+        style = POWER_ALARM_STYLE if kw >= self.power_alarm else POWER_WARN_STYLE if kw >= self.power_warn else ""
+        if style != self.power_style:
+            self.w.lbl_vfd_power.setStyleSheet(style)
+            self.power_style = style
+        now = time.monotonic()
+        if kw >= self.power_alarm:
+            if self.power_high_since is None:
+                self.power_high_since = now
+            elif not self.power_alarm_logged and now - self.power_high_since >= self.power_alarm_secs:
+                self.add_message(None, "error", "Spindle at %.1f kW for %.0f s: near the supply limit, lighten "
+                                 "the cut." % (kw, now - self.power_high_since))
+                self.power_alarm_logged = True
+        else:
+            self.power_high_since = None
+            if kw < self.power_warn:
+                self.power_alarm_logged = False
+
     def refresh_vfd(self):
         # spindle VFD values from biesse_vfd.py (read-only CANopen monitor)
         def pin(name, default=0):
@@ -758,7 +787,9 @@ class HandlerClass:
         w.lbl_vfd_rpm.setText("%.0f rpm" % pin("speed-rpm"))
         w.lbl_vfd_current.setText("%.1f A" % pin("current"))
         w.lbl_vfd_voltage.setText("%.0f V" % pin("voltage"))
-        w.lbl_vfd_power.setText("%.1f kW" % pin("power"))
+        kw = pin("power")
+        w.lbl_vfd_power.setText("%.1f kW" % kw)
+        self.check_power(kw if online else 0.0)
         w.lbl_vfd_torque.setText("%.1f Nm" % pin("torque"))
         w.lbl_vfd_dc.setText("DC %.0f V" % pin("dc-bus"))
         # drive faults go to the ALARMS log once each
