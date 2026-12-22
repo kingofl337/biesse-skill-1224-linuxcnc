@@ -14,7 +14,8 @@
 #   selected: bit 0 = drill 1 ... bit 9 = drill 10 (e.g. Q192 = drills 7 and 8). M6 and M11 clear it.
 # Manual mode (the DRILL BANK page, set by the screen with hal.set_p): valves.manual TRUE uses
 #   valves.manual-block-down and valves.manual-mask (bit 0 = drill 1) instead of the G-code pins, also with
-#   the machine off; it is dropped while a G-code program runs (valves.program-idle FALSE).
+#   the machine off; it is dropped while a G-code program runs (valves.program-idle FALSE). In manual the
+#   drills and the block are independent: a drill can be lowered with the block up.
 # Interlock: the drill block is not lowered while the router spindle runs (valves.spindle-on).
 # Safety: at start the SMC unit's heartbeat watchdog is set (LinuxCNC heartbeat node 1, from
 # biesse_vfd.py, 500 ms); on loss of the heartbeat the unit switches every output off (its error
@@ -119,9 +120,13 @@ def main():
                     drill = int(round(h["drill-number"]))
                     drill = drill if 1 <= drill <= 10 else 0
                     extra = int(round(h["drill-mask"])) & 0x3FF
-                blocked = select and h["spindle-on"]
+                blocked = (select or (manual and extra)) and h["spindle-on"]
                 if not (h["enable"] or manual):
                     out, drill = 0, 0
+                elif manual:
+                    # manual: drills and block independently (a drill can go down with the block up)
+                    out = 0 if blocked else (extra << 4)
+                    out |= (DOWN << 8) if select and not blocked else (UP << 8)
                 elif select and not blocked:
                     out = (DOWN << 8) | drill_bits(drill) | (extra << 4)
                 else:

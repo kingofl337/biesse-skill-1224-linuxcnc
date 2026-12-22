@@ -421,7 +421,7 @@ page_drills = box("QWidget", "page_drills", L("QVBoxLayout", "lay_page_drills", 
         "stretch",
     ], spacing=30),
     lbl("lbl_drill_note", "Manual control works with the machine off. It ends when you leave this page "
-        "or a program starts. The block will not go down while the router spindle runs."),
+        "or a program starts. Drills and block move independently. Nothing goes down while the router spindle runs."),
     "stretch",
     L("QHBoxLayout", "lay_drills_back", [
         "stretch",

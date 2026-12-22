@@ -5406,7 +5406,7 @@ UP</string>
                     <item>
                       <widget class="QLabel" name="lbl_drill_note">
                         <property name="text">
-                          <string>Manual control works with the machine off. It ends when you leave this page or a program starts. The block will not go down while the router spindle runs.</string>
+                          <string>Manual control works with the machine off. It ends when you leave this page or a program starts. Drills and block move independently. Nothing goes down while the router spindle runs.</string>
                         </property>
                       </widget>
                     </item>
