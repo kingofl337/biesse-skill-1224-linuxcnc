@@ -39,7 +39,10 @@ class Sdo:
     def read(self, index, sub=0):
         """Returns bytes, or raises RuntimeError(abort text)."""
         self._send([0x40, index & 0xFF, index >> 8, sub])
-        r = self._recv()
+        while True:       # skip late replies to earlier requests
+            r = self._recv()
+            if r[1] | (r[2] << 8) == index and r[3] == sub:
+                break
         cmd = r[0]
         if cmd == 0x80:
             code = struct.unpack("<I", r[4:8])[0]
