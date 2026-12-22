@@ -140,7 +140,7 @@ net spindle-fault    vfd.alarm               => spindle.0.amp-fault-in
 loadusr -Wn io python3 biesse_io.py
 
 #-------- pneumatic valves: SMC EX260 node 11 (Biesse AL4 A21) - drill block up/down only --------
-# G-code: M101 selects the drill head (block down), M102 deselects (block up) - see nc_subs/.
+# G-code: M10 selects the drill head (block down), M11 deselects (block up) - see nc_subs/.
 # Machine off -> both coils off; machine on and not selected -> UP coil on (block retracts).
 loadusr -Wn valves python3 biesse_valves.py
 net vfd-enable                            => valves.enable
