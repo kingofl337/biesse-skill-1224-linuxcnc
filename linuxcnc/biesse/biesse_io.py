@@ -38,6 +38,7 @@ MODULES = {
         "presser": (0, 7),                   # I.199 +E-SA1S30
     }),
     5: ("AL4 A15 CC201", [(0x6000, 1)], {
+        # panel ejector / LH loading supports: REMOVED from the machine (2026-12-22) - meaningless pins
         "ejector1-low": (0, 0),              # I.208 +D-BH1S11 panel ejector arm 1st stroke
         "ejector1-high": (0, 1),             # I.209 +D-BH1S12
         "ejector2-low": (0, 2),              # I.210 +D-BH1S15 2nd stroke
