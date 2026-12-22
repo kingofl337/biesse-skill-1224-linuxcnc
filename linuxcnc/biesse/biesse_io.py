@@ -23,6 +23,8 @@ TIMEOUT = 0.05
 MODULES = {
     3: ("AL4 A13 CC201", [(0x6000, 1)], {
         "spindle-collet-locked": (0, 0),     # I.176 +E-SU1S1
+        # CR1 tool magazine: REMOVED from the machine (2026-12-22, a table ATC is planned) - the three
+        # magazine pins below read whatever the unconnected inputs show
         "magazine-home": (0, 1),             # I.177 +E-CR1S1 reset CR1 axis
         "magazine-tool-present": (0, 2),     # I.178 +D-CR1S3
         "magazine-cover-open": (0, 3),       # I.179 +E-CR1S13
