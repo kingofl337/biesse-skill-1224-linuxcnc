@@ -1,0 +1,29 @@
+; M6 remap - Biesse Skill 1224 (REMAP=M6 ... ngc=toolchange, stdglue prolog/epilog).
+; T21-T30 = vertical drills 1-10 of the drill block (BH10 boring unit 1): M6 lowers that drill's
+;           valve and the block (motion.analog-out-00 = drill number, digital-out-00 = block down),
+;           then waits for the block DOWN sensor. Pneumatics only - the drill motor is not wired.
+; Any other tool: raise the drill block if it is down; the router tool itself is changed by hand.
+; Apply the tool's offsets afterwards with G43 (drill X/Y offsets go in the tool table).
+o<toolchange> sub
+; always start from the block up, no drill selected
+M65 P0
+M68 E0 Q0
+M66 P1 L3 Q5
+o10 if [#5399 LT 0]
+  (abort, M6: drill block not up within 5 s - check air and sensor SB1S21)
+o10 endif
+o20 if [#<selected_tool> GE 21 AND #<selected_tool> LE 30]
+  o30 if [#<_spindle_on>]
+    (abort, M6: stop the router spindle before selecting a drill, M5)
+  o30 endif
+  M68 E0 Q[#<selected_tool> - 20]
+  M64 P0
+  M66 P0 L3 Q5
+  o40 if [#5399 LT 0]
+    M65 P0
+    M68 E0 Q0
+    (abort, M6: drill block not down within 5 s - check air and sensor SB1S22)
+  o40 endif
+o20 endif
+o<toolchange> endsub [1]
+m2

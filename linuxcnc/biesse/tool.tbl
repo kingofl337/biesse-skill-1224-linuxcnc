@@ -1,1 +1,11 @@
 T1 P1 D6.000 Z+0.000 ;6mm end mill
+T21 P21 D0.000 X+0.000 Y+0.000 Z+0.000 ;drill 1 (drill block BH10, offsets to measure)
+T22 P22 D0.000 X+0.000 Y+0.000 Z+0.000 ;drill 2 (drill block BH10, offsets to measure)
+T23 P23 D0.000 X+0.000 Y+0.000 Z+0.000 ;drill 3 (drill block BH10, offsets to measure)
+T24 P24 D0.000 X+0.000 Y+0.000 Z+0.000 ;drill 4 (drill block BH10, offsets to measure)
+T25 P25 D0.000 X+0.000 Y+0.000 Z+0.000 ;drill 5 (drill block BH10, offsets to measure)
+T26 P26 D0.000 X+0.000 Y+0.000 Z+0.000 ;drill 6 (drill block BH10, offsets to measure)
+T27 P27 D0.000 X+0.000 Y+0.000 Z+0.000 ;drill 7 (drill block BH10, offsets to measure)
+T28 P28 D0.000 X+0.000 Y+0.000 Z+0.000 ;drill 8 (drill block BH10, offsets to measure)
+T29 P29 D0.000 X+0.000 Y+0.000 Z+0.000 ;drill 9 (drill block BH10, offsets to measure)
+T30 P30 D0.000 X+0.000 Y+0.000 Z+0.000 ;drill 10 (drill block BH10, offsets to measure)
