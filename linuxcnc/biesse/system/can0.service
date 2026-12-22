@@ -1,0 +1,18 @@
+# Biesse Skill 1224 - bring up can0 (CANable SH-C31G, gs_usb) for the spindle VFD at 500 kbit/s.
+# Starts whenever the adapter's can0 interface appears: at boot and after a USB replug.
+# Install (as root):
+#   cp can0.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now can0.service
+[Unit]
+Description=CAN bus can0 for the spindle VFD (Bonfiglioli ACT401, 500 kbit/s)
+BindsTo=sys-subsystem-net-devices-can0.device
+After=sys-subsystem-net-devices-can0.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=-/usr/sbin/ip link set can0 down
+ExecStart=/usr/sbin/ip link set can0 up type can bitrate 500000 listen-only off
+ExecStop=/usr/sbin/ip link set can0 down
+
+[Install]
+WantedBy=sys-subsystem-net-devices-can0.device
