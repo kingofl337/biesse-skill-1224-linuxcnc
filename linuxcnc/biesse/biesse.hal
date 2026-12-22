@@ -138,3 +138,13 @@ net spindle-fault    vfd.alarm               => spindle.0.amp-fault-in
 # biesse_io.py publishes io.* pins from the DS401 input modules (nodes 3, 4, 5, 8). It never writes,
 # so the SMC valve interfaces (nodes 11, 13) stay off. Names: schematic I/O lists 10005-10008.
 loadusr -Wn io python3 biesse_io.py
+
+#-------- pneumatic valves: SMC EX260 node 11 (Biesse AL4 A21) - drill block up/down only --------
+# G-code: M101 selects the drill head (block down), M102 deselects (block up) - see nc_subs/.
+# Machine off -> both coils off; machine on and not selected -> UP coil on (block retracts).
+loadusr -Wn valves python3 biesse_valves.py
+net vfd-enable                            => valves.enable
+net spindle-on                            => valves.spindle-on
+net drill-head-select motion.digital-out-00 => valves.drill-head-select
+net drill-head-down   io.boring-unit-down   => motion.digital-in-00
+net drill-head-up     io.boring-unit-up     => motion.digital-in-01

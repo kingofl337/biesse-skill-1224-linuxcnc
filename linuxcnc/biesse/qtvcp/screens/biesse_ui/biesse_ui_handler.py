@@ -54,6 +54,8 @@ DEBUG_PINS = (
                                "warnings", "remote", "at-speed", "inputs", "data-set", "speed-rpm",
                                "speed-cmd", "frequency", "current", "voltage", "power", "torque",
                                "dc-bus", "error-count")]
+    + ["valves." + p for p in ("online", "error-count", "drill-head-select", "drill-head-down-cmd",
+                                "drill-head-up-cmd", "blocked")]
     + ["io.online", "io.error-count"]
     + ["io.n%d.raw" % n for n in (3, 4, 5, 8)]
     + ["io." + p for p in ("spindle-collet-locked", "magazine-home", "magazine-tool-present",

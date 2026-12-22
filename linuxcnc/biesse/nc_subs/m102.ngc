@@ -1,0 +1,10 @@
+; M102 - deselect the drill head: raise the drill block (valve O.335 SB1Y21)
+; and wait for its UP sensor (I.182 SB1S21 -> motion.digital-in-01).
+o<m102> sub
+M65 P0
+M66 P1 L3 Q5
+o10 if [#5399 LT 0]
+  (abort, M102: drill block not up within 5 s - check air and sensor SB1S21)
+o10 endif
+o<m102> endsub
+m2
