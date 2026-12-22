@@ -663,7 +663,7 @@
                       </layout>
                     </item>
                     <item>
-                      <layout class="QVBoxLayout" name="lay_run_center" stretch="0,0,0,0,0,0,0,1">
+                      <layout class="QVBoxLayout" name="lay_run_center" stretch="0,0,0,0,0,0,0,0,1">
                         <property name="spacing">
                           <number>8</number>
                         </property>
@@ -2246,7 +2246,168 @@ E</string>
                           </widget>
                         </item>
                         <item>
-                          <spacer name="sp_lay_run_center_13">
+                          <widget class="QFrame" name="frame_spindle">
+                            <layout class="QHBoxLayout" name="lay_spindle">
+                              <property name="spacing">
+                                <number>8</number>
+                              </property>
+                              <property name="leftMargin">
+                                <number>8</number>
+                              </property>
+                              <property name="topMargin">
+                                <number>8</number>
+                              </property>
+                              <property name="rightMargin">
+                                <number>8</number>
+                              </property>
+                              <property name="bottomMargin">
+                                <number>8</number>
+                              </property>
+                              <item>
+                                <widget class="QLabel" name="lbl_spindle_title">
+                                  <property name="text">
+                                    <string>SPINDLE</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QLabel" name="lbl_vfd_state">
+                                  <property name="minimumSize">
+                                    <size>
+                                      <width>200</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                    <size>
+                                      <width>16777215</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="text">
+                                    <string>VFD --</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QLabel" name="lbl_vfd_rpm">
+                                  <property name="minimumSize">
+                                    <size>
+                                      <width>130</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                    <size>
+                                      <width>16777215</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="text">
+                                    <string>0 rpm</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QLabel" name="lbl_vfd_current">
+                                  <property name="minimumSize">
+                                    <size>
+                                      <width>100</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                    <size>
+                                      <width>16777215</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="text">
+                                    <string>0.0 A</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QLabel" name="lbl_vfd_voltage">
+                                  <property name="minimumSize">
+                                    <size>
+                                      <width>90</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                    <size>
+                                      <width>16777215</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="text">
+                                    <string>0 V</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QLabel" name="lbl_vfd_power">
+                                  <property name="minimumSize">
+                                    <size>
+                                      <width>110</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                    <size>
+                                      <width>16777215</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="text">
+                                    <string>0.0 kW</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QLabel" name="lbl_vfd_torque">
+                                  <property name="minimumSize">
+                                    <size>
+                                      <width>110</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                    <size>
+                                      <width>16777215</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="text">
+                                    <string>0.0 Nm</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QLabel" name="lbl_vfd_dc">
+                                  <property name="minimumSize">
+                                    <size>
+                                      <width>120</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                    <size>
+                                      <width>16777215</width>
+                                      <height>40</height>
+                                    </size>
+                                  </property>
+                                  <property name="text">
+                                    <string>DC 0 V</string>
+                                  </property>
+                                </widget>
+                              </item>
+                            </layout>
+                          </widget>
+                        </item>
+                        <item>
+                          <spacer name="sp_lay_run_center_14">
                             <property name="orientation">
                               <enum>Qt::Vertical</enum>
                             </property>

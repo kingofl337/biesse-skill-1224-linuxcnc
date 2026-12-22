@@ -94,6 +94,35 @@ Since firmware v3.9.3, `nyx.0.servo-MM.in-00/01/02` = drive **P-OT / N-OT / DEC*
   X− −3362.6, Y− ≈ −1731, Z− −340.676; + ends at +5.
 - X/Y index homing with the *limit* switches was not viable (index within ~1 mm of the switch edges).
 
+## Spindle VFD over CAN (2026-12-22)
+
+- **Drive:** Bonfiglioli Vectron ACTIVE **ACT 401** (reports "ACT 400", sw 032-19), 15 kW, with a **CM-CAN**
+  CANopen module (DS402 drive profile, velocity mode). Spindle only. Manual used: Bonfiglioli
+  "ACTIVE CANopen Communication module CM-CAN" (06/05).
+- **Adapter:** DSD TECH SH-C31G (isolated CANable 2.0 Pro, candleLight firmware) on the CNC PC, appears as
+  `can0` via `gs_usb`. BOOT switch must be **low** at power-up. DB9 straight into the CM-CAN X310
+  (pin 7 CAN-H, 2 CAN-L, 3 GND), bypassing Biesse's bus connector and its termination switch.
+- **Bus:** P385 = 7 → **500 kbit/s**, P387 = **node 91** (0x5B). Keypad shows these at Control Level P28 = 3.
+  Bring up (needs sudo, not yet automatic at boot): `sudo ip link set can0 up type can bitrate 500000`.
+  The drive sends nothing unprompted (no boot-up/heartbeat), so listen-only scans hear nothing.
+- **Monitor (read-only):** `linuxcnc/biesse/biesse_vfd.py`, loaded by `biesse_ui_postgui.hal`
+  (`loadusr -Wn vfd`). Polls SDO reads ~5×/s and publishes `vfd.*` pins (speed, current, voltage, power,
+  torque, DC bus, statusword/state, fault code, warnings, inputs, data set). RUN page "SPINDLE" row shows
+  them; faults go to ALARMS. It never writes to the drive. `--test` prints values without HAL.
+  Scales (0.1 A, 0.1 V, 0.1 kW, 0.1 Nm, 0.01 Hz) are from the manual; DC bus 12.3 V with mains off fits.
+- **Tools:** `linuxcnc/biesse/tools/sdo_read.py` (read-only SDO reads, `--discover`), `can-scan.sh`.
+- **Drive settings found:** P412 = 1 (control via DS402 state machine) in all data sets; controlword
+  0x06/0x07/0x0F to run, 0x80 fault reset; speed objects 0x6042/0x6044 in rpm (via 0x604D pole number = 4).
+  Biesse PDOs: RPDO2 0x35B = controlword + target rpm; TPDO2 0x2DB = status, rpm, torque, current (1 s).
+  Manufacturer parameters = SDO 0x2000 + P#, subindex = data set. Four motor data sets, chosen by drive
+  inputs (P414 = 0): ds3 (10 kW, 400 Hz, 2 pole pairs, max 800 Hz) looks like the electrospindle –
+  confirm from the spindle nameplate.
+- **Before running the spindle over CAN:** (1) the drive's hardware release S1IND AND (S2IND OR S3IND)
+  must be on – these inputs come from Biesse wiring that LinuxCNC does not drive yet (P250 = 0);
+  (2) **P388 CAN error behaviour = 0 (no reaction)**: change it to stop on bus loss and add a heartbeat,
+  or the spindle keeps running if LinuxCNC/CAN dies; (3) choose the data set; (4) mains power is
+  switched separately – the drive runs on 24 V control power until then.
+
 ## Operating gotchas
 
 - **Restarting LinuxCNC remotely:** `pkill -9 -f "^/usr/bin/python3 /usr/bin/qtvcp"`, wait for `milltask` to

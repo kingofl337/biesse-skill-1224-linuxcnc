@@ -49,7 +49,13 @@ DEBUG_PINS = (
        for p in ("online", "enabled", "alarm", "alarm-code", "in-00", "in-01", "in-02")]
     + ["joint.%d.%s" % (j, p) for j in range(4)
        for p in ("pos-fb", "f-error", "homed", "homing", "home-sw-in")]
-    + ["spindle.0.speed-out", "spindle.0.forward"])
+    + ["spindle.0.speed-out", "spindle.0.forward"]
+    + ["vfd.%s" % p for p in ("online", "statusword", "running", "fault", "fault-code", "warning",
+                               "warnings", "remote", "at-speed", "inputs", "data-set", "speed-rpm",
+                               "speed-cmd", "frequency", "current", "voltage", "power", "torque",
+                               "dc-bus", "error-count")])
+# RUN page spindle row: VFD state from the statusword (DS402, Bonfiglioli ACT)
+VFD_STATE_STYLE = {"running": "color: #7be08f;", "fault": "color: #ff6b6b;", "offline": "color: #6f8a6a;"}
 # CONFIG page: jog speed slider setting at start-up (mm/min)
 JOG_SECTION = "BIESSE_JOG"
 
@@ -264,6 +270,7 @@ class HandlerClass:
         STATUS.connect('state-on', lambda w: QtCore.QTimer.singleShot(300, self.startup_prompts))
         STATUS.connect('tool-in-spindle-changed', lambda w, tool: self.remember_tool(tool))
         self.tool_asked = False
+        self.vfd_fault_logged = 0
         # tool from the start-up prompt: MDI is refused until homed, so set it then
         self.pending_tool = None
         STATUS.connect('all-homed', lambda w: self.apply_pending_tool())
@@ -728,6 +735,38 @@ class HandlerClass:
             ACTION.OPEN_PROGRAM(f)
 
     # ------------------------------------------------------------ periodic
+    def refresh_vfd(self):
+        # spindle VFD values from biesse_vfd.py (read-only CANopen monitor)
+        def pin(name, default=0):
+            try:
+                return hal.get_value("vfd." + name)
+            except Exception:
+                return default
+        online = pin("online", False)
+        fault_code = int(pin("fault-code"))
+        if not online:
+            state, style = "VFD OFFLINE", "offline"
+        elif pin("fault", False):
+            state, style = "VFD FAULT %d" % fault_code, "fault"
+        elif pin("running", False):
+            state, style = "RUNNING", "running"
+        else:
+            state, style = "READY" if pin("statusword") & 0x6F == 0x23 else "STOPPED", ""
+        w = self.w
+        w.lbl_vfd_state.setText(state)
+        w.lbl_vfd_state.setStyleSheet(VFD_STATE_STYLE.get(style, ""))
+        w.lbl_vfd_rpm.setText("%.0f rpm" % pin("speed-rpm"))
+        w.lbl_vfd_current.setText("%.1f A" % pin("current"))
+        w.lbl_vfd_voltage.setText("%.0f V" % pin("voltage"))
+        w.lbl_vfd_power.setText("%.1f kW" % pin("power"))
+        w.lbl_vfd_torque.setText("%.1f Nm" % pin("torque"))
+        w.lbl_vfd_dc.setText("DC %.0f V" % pin("dc-bus"))
+        # drive faults go to the ALARMS log once each
+        if online and fault_code != self.vfd_fault_logged:
+            if fault_code:
+                self.add_message(None, "error", "Spindle VFD fault %d (Bonfiglioli error code, see P260)." % fault_code)
+            self.vfd_fault_logged = fault_code
+
     def refresh(self):
         s = self.poll()
         g5x = s.g5x_index
@@ -741,6 +780,7 @@ class HandlerClass:
             getattr(self.w, "off_g92_" + a.lower()).setText("%.4f" % s.g92_offset[i])
         self.w.off_tool_z.setText("%.4f" % s.tool_offset[2])
         self.reset_style(s.task_state == linuxcnc.STATE_ESTOP)
+        self.refresh_vfd()
         # CYCLE STOP must always work out of E-stop (qtvcp's own enable logic left it
         # disabled after RESET); abort is safe in any state
         self.w.btn_cycle_stop.setEnabled(s.task_state != linuxcnc.STATE_ESTOP)

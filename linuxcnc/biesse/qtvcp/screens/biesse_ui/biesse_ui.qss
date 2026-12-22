@@ -219,6 +219,28 @@ QCheckBox::indicator {
 QCheckBox::indicator:checked {
     background: #d92d2d;
 }
+QFrame#frame_spindle {
+    background: rgba(21, 37, 21, 200);
+    border: 1px solid #3c5a37;
+    border-radius: 4px;
+}
+QLabel#lbl_spindle_title {
+    color: #f26a21;
+    font-size: 10pt;
+    font-weight: bold;
+}
+QFrame#frame_spindle QLabel {
+    font-size: 10pt;
+}
+QLabel#lbl_vfd_rpm, QLabel#lbl_vfd_current, QLabel#lbl_vfd_voltage, QLabel#lbl_vfd_power,
+QLabel#lbl_vfd_torque, QLabel#lbl_vfd_dc {
+    background: #0f1a0f;
+    color: #f26a21;
+    border: 1px solid #3c5a37;
+    border-radius: 3px;
+    padding-right: 4px;
+    qproperty-alignment: 'AlignRight | AlignVCenter';
+}
 QLabel#lbl_jog_speed {
     color: #f26a21;
     font-size: 10pt;

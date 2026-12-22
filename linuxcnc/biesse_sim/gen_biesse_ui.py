@@ -267,9 +267,19 @@ message_row = L("QHBoxLayout", "lay_run_message", [
     btn("btn_runtime_zero", "ZERO TIME", h=44, w=150),
 ], stretch=[4, 1, 0, 0], spacing=6)
 
+# spindle VFD live values (biesse_vfd.py, read over CANopen)
+VFD_FIELDS = (("state", "VFD --", 200), ("rpm", "0 rpm", 130), ("current", "0.0 A", 100),
+              ("voltage", "0 V", 90), ("power", "0.0 kW", 110), ("torque", "0.0 Nm", 110),
+              ("dc", "DC 0 V", 120))
+spindle_row = box("QFrame", "frame_spindle", L("QHBoxLayout", "lay_spindle",
+    [lbl("lbl_spindle_title", "SPINDLE")]
+    + [lbl("lbl_vfd_" + k, t, mins=(w, 40), maxs=(16777215, 40)) for k, t, w in VFD_FIELDS],
+    spacing=8, margins=8))
+
 run_center = L("QVBoxLayout", "lay_run_center",
-               [dro_grid, fs_grid, act_grid, file_row, mdi_bar, message_row, jog_panel, "stretch"],
-               stretch=[0, 0, 0, 0, 0, 0, 0, 1], spacing=8)
+               [dro_grid, fs_grid, act_grid, file_row, mdi_bar, message_row, jog_panel, spindle_row,
+                "stretch"],
+               stretch=[0, 0, 0, 0, 0, 0, 0, 0, 1], spacing=8)
 
 page_run = box("QWidget", "page_run", L("QHBoxLayout", "lay_page_run", [run_left, run_center],
                                         stretch=[4, 5], spacing=10))
