@@ -139,7 +139,15 @@ Since firmware v3.9.3, `nyx.0.servo-MM.in-00/01/02` = drive **P-OT / N-OT / DEC*
   lower it while the router spindle runs.
 - **Drill tools T21-T30 = drills 1-10** (M6 remap, `nc_subs/toolchange.ngc`): lowers that drill valve and the
   block, waits for the DOWN sensor; any other tool raises the block. `M10` / `M11` = block down / up by hand.
-  Tested on the machine 2026-12-22. Drill X/Y/Z offsets in tool.tbl are still 0 - measure them.
+  Tested on the machine 2026-12-22.
+- **Drill head layout** (plan view, Y+ up, X- left): row along X `10 9 8 7 6 2 1`; 3, 4, 5 run toward Y+ from
+  drill 2; 32 mm pitch. The row is **216 mm toward Y+** of the spindle (8.5 in, DRO jog with drill 7) and
+  drill 7 is in line with the spindle in X (photo + 96 mm rail measurement to drill 1).
+  tool.tbl X/Y = minus the drill position (G43 puts the drill tip on the programmed point).
+  **Not yet verified:** run `T27 M6 G43 G0 X0 Y0` over a marked work zero (expect ~216 mm move in Y-).
+  **Drill lengths (Z) are 0** - touch each drill off before drilling.
+- DRILL BANK page (DEBUG -> DRILL BANK): manual mode moves drills and block independently, works with the
+  machine off, ends on leaving the page or a program start. G-code extra drills: `M68 E1 Q<mask>`.
 - **Drill motor not wired.** The same inverter feeds the spindle (SA1K1, O.13 - jumpered now) and the drill
   motor (SB1K1, O.14). Never close both: do not jumper O.14 while O.13 is jumpered. Plan: LinuxCNC switches
   both contactors, interlocked, with the drive stopped, and selects the data set (ds2 likely the drill motor).
