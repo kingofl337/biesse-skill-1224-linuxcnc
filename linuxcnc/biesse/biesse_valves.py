@@ -10,6 +10,11 @@
 #   valves.drill-number 1-10 (motion.analog-out-00, set by M6 for tools T21-T30) -> that drill's
 #   "lower vertical spindle" valve O.324-O.333 (outputs 21-30, SB1Y31-SB1Y40) is on while the drill
 #   head is selected; 0 = no drill.
+#   valves.drill-mask (motion.analog-out-01, M68 E1 Q<mask>) = extra drills lowered with it while the head is
+#   selected: bit 0 = drill 1 ... bit 9 = drill 10 (e.g. Q192 = drills 7 and 8). M6 and M11 clear it.
+# Manual mode (the DRILL BANK page, set by the screen with hal.set_p): valves.manual TRUE uses
+#   valves.manual-block-down and valves.manual-mask (bit 0 = drill 1) instead of the G-code pins, also with
+#   the machine off; it is dropped while a G-code program runs (valves.program-idle FALSE).
 # Interlock: the drill block is not lowered while the router spindle runs (valves.spindle-on).
 # Safety: at start the SMC unit's heartbeat watchdog is set (LinuxCNC heartbeat node 1, from
 # biesse_vfd.py, 500 ms); on loss of the heartbeat the unit switches every output off (its error
@@ -75,7 +80,14 @@ def main():
     h.newpin("spindle-on", hal.HAL_BIT, hal.HAL_IN)          # router spindle running: no drill block down
     h.newpin("drill-head-select", hal.HAL_BIT, hal.HAL_IN)   # TRUE = drill block down
     h.newpin("drill-number", hal.HAL_FLOAT, hal.HAL_IN)      # 1-10 = drill to lower with the block
+    h.newpin("drill-mask", hal.HAL_FLOAT, hal.HAL_IN)        # extra drills, bit 0 = drill 1
+    h.newpin("manual", hal.HAL_BIT, hal.HAL_IN)              # DRILL BANK page in control
+    h.newpin("manual-block-down", hal.HAL_BIT, hal.HAL_IN)
+    h.newpin("manual-mask", hal.HAL_S32, hal.HAL_IN)         # drills to lower, bit 0 = drill 1
+    h.newpin("program-idle", hal.HAL_BIT, hal.HAL_IN)        # no G-code running (manual allowed)
+    h.newpin("manual-active", hal.HAL_BIT, hal.HAL_OUT)
     h.newpin("drill-active", hal.HAL_S32, hal.HAL_OUT)       # drill valve on now (0 = none)
+    h.newpin("drills-down", hal.HAL_U32, hal.HAL_OUT)        # all drill valves on now, bit 0 = drill 1
     h.newpin("drill-head-down-cmd", hal.HAL_BIT, hal.HAL_OUT)
     h.newpin("drill-head-up-cmd", hal.HAL_BIT, hal.HAL_OUT)
     h.newpin("blocked", hal.HAL_BIT, hal.HAL_OUT)            # select refused by the spindle interlock
@@ -97,18 +109,26 @@ def main():
                         sdo.write(0x1016, 1, HEARTBEAT, 4)
                         print("valves: SMC heartbeat watchdog set (node 1, 500 ms)", flush=True)
                     configured = True
-                select = h["drill-head-select"]
+                manual = h["manual"] and h["program-idle"]
+                h["manual-active"] = manual
+                if manual:
+                    select = h["manual-block-down"]
+                    drill, extra = 0, h["manual-mask"] & 0x3FF
+                else:
+                    select = h["drill-head-select"]
+                    drill = int(round(h["drill-number"]))
+                    drill = drill if 1 <= drill <= 10 else 0
+                    extra = int(round(h["drill-mask"])) & 0x3FF
                 blocked = select and h["spindle-on"]
-                drill = int(round(h["drill-number"]))
-                drill = drill if 1 <= drill <= 10 else 0
-                if not h["enable"]:
+                if not (h["enable"] or manual):
                     out, drill = 0, 0
                 elif select and not blocked:
-                    out = (DOWN << 8) | drill_bits(drill)
+                    out = (DOWN << 8) | drill_bits(drill) | (extra << 4)
                 else:
                     out, drill = UP << 8, 0
                 h["blocked"] = blocked
                 h["drill-active"] = drill
+                h["drills-down"] = (out >> 4) & 0x3FF
                 h["drill-head-down-cmd"] = bool(out & (DOWN << 8))
                 h["drill-head-up-cmd"] = bool(out & (UP << 8))
                 if out != last or t0 - last_write > REFRESH:

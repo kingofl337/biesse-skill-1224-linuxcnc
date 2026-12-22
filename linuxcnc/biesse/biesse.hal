@@ -148,5 +148,8 @@ net vfd-enable                            => valves.enable
 net spindle-on                            => valves.spindle-on
 net drill-head-select motion.digital-out-00 => valves.drill-head-select
 net drill-number      motion.analog-out-00  => valves.drill-number
+net drill-mask        motion.analog-out-01  => valves.drill-mask
+net valves-program-idle halui.program.is-idle => valves.program-idle
+# valves.manual / manual-block-down / manual-mask: set by the DRILL BANK page (DEBUG)
 net drill-head-down   io.boring-unit-down   => motion.digital-in-00
 net drill-head-up     io.boring-unit-up     => motion.digital-in-01

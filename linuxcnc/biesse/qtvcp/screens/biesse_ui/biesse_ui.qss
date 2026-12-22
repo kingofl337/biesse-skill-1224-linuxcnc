@@ -277,7 +277,7 @@ QLabel#cfg_probe_ref {
     padding-left: 6px;
 }
 QLabel#lbl_off_title, QLabel#lbl_tools_title, QLabel#lbl_cfg_title, QLabel#lbl_debug_title,
-QLabel#lbl_messages_title {
+QLabel#lbl_messages_title, QLabel#lbl_drills_title {
     color: #f26a21;
     font-size: 20pt;
     qproperty-alignment: AlignCenter;
@@ -327,3 +327,15 @@ QHeaderView::section {
     background: #2b4429;
     color: #f26a21;
 }
+
+/* DRILL BANK page */
+QLabel#lbl_drill_mode, QLabel#lbl_drill_block, QLabel#lbl_drill_online {
+    background: #0f1a0f;
+    color: #d8e6d2;
+    border: 2px solid #3c5a37;
+    border-radius: 3px;
+    font-size: 11pt;
+    qproperty-alignment: AlignCenter;
+}
+QLabel#lbl_drill_note { color: #9fb59a; font-size: 9pt; }
+QWidget#page_drills QPushButton { font-size: 11pt; }

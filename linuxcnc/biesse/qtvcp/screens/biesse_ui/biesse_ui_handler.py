@@ -27,7 +27,12 @@ def scaled(css):
                                                       m.group(2)), css)
 
 AXES = ("X", "Y", "Z")
-PAGES = ("run", "toolpath", "offsets", "tools", "messages", "config", "debug")
+PAGES = ("run", "toolpath", "offsets", "tools", "messages", "config", "debug", "drills")
+# pages without a tab button: (page, tab shown as selected)
+SUB_PAGES = {"drills": "debug"}
+DRILL_ON_STYLE = "color: #7be08f;"
+DRILL_WARN_STYLE = "color: #f2c94c;"
+DRILL_OFF_STYLE = "color: #ff6b6b;"
 LOG_DIR = os.path.expanduser("~/linuxcnc/logs")
 ALARM_COLOR = "#ff6b6b"
 
@@ -55,7 +60,7 @@ DEBUG_PINS = (
                                "speed-cmd", "frequency", "current", "voltage", "power", "torque",
                                "dc-bus", "error-count")]
     + ["valves." + p for p in ("online", "error-count", "drill-head-select", "drill-head-down-cmd",
-                                "drill-head-up-cmd", "blocked", "drill-number", "drill-active")]
+                                "drill-head-up-cmd", "blocked", "drill-number", "drill-active", "drill-mask", "drills-down", "manual-active")]
     + ["io.online", "io.error-count"]
     + ["io.n%d.raw" % n for n in (3, 4, 5, 8)]
     + ["io." + p for p in ("spindle-collet-locked", "magazine-home", "magazine-tool-present",
@@ -168,8 +173,8 @@ class HandlerClass:
     def initialized__(self):
         self.page_group = QtWidgets.QButtonGroup()
         for i, name in enumerate(PAGES):
-            button = getattr(self.w, "btn_page_" + name)
-            self.page_group.addButton(button, i)
+            if name not in SUB_PAGES:
+                self.page_group.addButton(getattr(self.w, "btn_page_" + name), i)
         self.page_group.buttonClicked[int].connect(self.show_page)
         self.show_page(0)
 
@@ -218,6 +223,17 @@ class HandlerClass:
         self.w.btn_debug_add.clicked.connect(self.debug_add_pin)
         self.w.debug_pin_name.returnPressed.connect(self.debug_add_pin)
         self.w.btn_debug_remove.clicked.connect(self.debug_remove_pin)
+
+        # DRILL BANK page (from DEBUG): manual drill block valves
+        self.w.btn_debug_drills.clicked.connect(lambda: self.show_page(PAGES.index("drills")))
+        self.w.btn_drill_back.clicked.connect(lambda: self.show_page(PAGES.index("debug")))
+        self.w.btn_drill_manual.toggled.connect(self.drill_manual)
+        self.w.btn_drill_block_down.clicked.connect(lambda: self.drill_set("manual-block-down", 1))
+        self.w.btn_drill_block_up.clicked.connect(lambda: self.drill_set("manual-block-down", 0))
+        self.w.btn_drill_all_up.clicked.connect(self.drill_all_up)
+        for n in range(1, 11):
+            getattr(self.w, "btn_drill_%d" % n).toggled.connect(self.drill_mask_changed)
+        self.drill_controls_enabled(False)
 
         # tool length sensor
         self.probe_ref = None
@@ -415,8 +431,11 @@ class HandlerClass:
 
     # ------------------------------------------------------------ pages
     def show_page(self, index):
+        if PAGES[index] != "drills" and self.w.btn_drill_manual.isChecked():
+            self.w.btn_drill_manual.setChecked(False)      # leaving DRILL BANK ends manual control
         self.w.stack_pages.setCurrentIndex(index)
-        self.page_group.button(index).setChecked(True)
+        tab = PAGES.index(SUB_PAGES.get(PAGES[index], PAGES[index]))
+        self.page_group.button(tab).setChecked(True)
         if PAGES[index] == "tools" and hasattr(self.w, "tool_table"):
             self.load_tool_table()
         if PAGES[index] == "messages":
@@ -850,6 +869,85 @@ class HandlerClass:
             self.w.btn_machine_on.setText("MACHINE\nON" if machine_on else "MACHINE\nOFF")
         if self.w.stack_pages.currentIndex() == PAGES.index("debug"):
             self.refresh_debug()
+        if self.w.stack_pages.currentIndex() == PAGES.index("drills"):
+            self.refresh_drills()
+
+    # ------------------------------------------------------------ drill bank page
+    def drill_pin(self, name, default=0):
+        try:
+            return hal.get_value(name)
+        except Exception:
+            return default
+
+    def drill_set(self, pin, value):
+        try:
+            hal.set_p("valves." + pin, str(int(value)))
+        except Exception as e:
+            self.add_message(None, "error", "Drill bank: cannot set valves.%s (%s)" % (pin, e))
+
+    def drill_controls_enabled(self, on):
+        for name in ["btn_drill_block_down", "btn_drill_block_up", "btn_drill_all_up"] + \
+                ["btn_drill_%d" % n for n in range(1, 11)]:
+            getattr(self.w, name).setEnabled(on)
+
+    def drill_manual(self, on):
+        if on:
+            # take over from the current state, so nothing moves on entering manual
+            down = self.drill_pin("valves.drill-head-down-cmd", False) or self.drill_pin("io.boring-unit-down", False)
+            mask = int(self.drill_pin("valves.drills-down", 0))
+            self.drill_set("manual-block-down", down)
+            for n in range(1, 11):
+                b = getattr(self.w, "btn_drill_%d" % n)
+                b.blockSignals(True)
+                b.setChecked(bool(mask >> (n - 1) & 1))
+                b.blockSignals(False)
+            self.drill_set("manual-mask", mask)
+        self.drill_set("manual", on)
+        self.drill_controls_enabled(on)
+
+    def drill_mask_changed(self, _=None):
+        mask = sum(1 << (n - 1) for n in range(1, 11) if getattr(self.w, "btn_drill_%d" % n).isChecked())
+        self.drill_set("manual-mask", mask)
+
+    def drill_all_up(self):
+        for n in range(1, 11):
+            b = getattr(self.w, "btn_drill_%d" % n)
+            b.blockSignals(True)
+            b.setChecked(False)
+            b.blockSignals(False)
+        self.drill_set("manual-mask", 0)
+        self.drill_set("manual-block-down", 0)
+
+    def refresh_drills(self):
+        w = self.w
+        online = self.drill_pin("valves.online", False)
+        manual = self.drill_pin("valves.manual-active", False)
+        if w.btn_drill_manual.isChecked() and not manual and not self.drill_pin("valves.program-idle", True):
+            w.btn_drill_manual.setChecked(False)           # a program started
+        w.lbl_drill_online.setText("VALVES ONLINE" if online else "VALVES OFFLINE")
+        w.lbl_drill_online.setStyleSheet(DRILL_ON_STYLE if online else DRILL_OFF_STYLE)
+        w.lbl_drill_mode.setText("MANUAL" if manual else "G-CODE")
+        w.lbl_drill_mode.setStyleSheet(DRILL_WARN_STYLE if manual else "")
+        up = self.drill_pin("io.boring-unit-up", False)
+        down = self.drill_pin("io.boring-unit-down", False)
+        if self.drill_pin("valves.blocked", False):
+            text, style = "SPINDLE ON - BLOCKED", DRILL_OFF_STYLE
+        elif down and not up:
+            text, style = "BLOCK DOWN", DRILL_WARN_STYLE
+        elif up and not down:
+            text, style = "BLOCK UP", DRILL_ON_STYLE
+        else:
+            text, style = "BLOCK MOVING" if up == down and not up else "BLOCK SENSORS?", DRILL_OFF_STYLE
+        w.lbl_drill_block.setText(text)
+        w.lbl_drill_block.setStyleSheet(style)
+        if not manual:
+            # G-code mode: the buttons show what is down
+            mask = int(self.drill_pin("valves.drills-down", 0))
+            for n in range(1, 11):
+                b = getattr(w, "btn_drill_%d" % n)
+                b.blockSignals(True)
+                b.setChecked(bool(mask >> (n - 1) & 1))
+                b.blockSignals(False)
 
     def tick(self):
         # test hook: "echo 1 > /tmp/biesse_ui_page" switches page (used for screenshots)

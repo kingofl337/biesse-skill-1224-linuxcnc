@@ -379,8 +379,38 @@ page_debug = box("QWidget", "page_debug", L("QVBoxLayout", "lay_page_debug", [
         W("QLineEdit", "debug_pin_name", None, mins=(500, 48), maxs=(16777215, 48)),
         btn("btn_debug_add", "ADD PIN", h=48, w=180),
         btn("btn_debug_remove", "REMOVE SELECTED", h=48, w=260),
+        btn("btn_debug_drills", "DRILL BANK", h=48, w=220),
     ], spacing=12),
 ], spacing=10, margins=20))
+
+# ---------------------------------------------------------- Drill bank page (opened from DEBUG)
+# Manual control of the BH10 drill block valves (biesse_valves.py manual mode).
+drill_buttons = [(btn("btn_drill_%d" % n, "DRILL\n%d" % n, h=120, w=150, checkable=True),
+                  (n - 1) // 5, (n - 1) % 5) for n in range(1, 11)]
+page_drills = box("QWidget", "page_drills", L("QVBoxLayout", "lay_page_drills", [
+    lbl("lbl_drills_title", "Drill Bank"),
+    L("QHBoxLayout", "lay_drills_status", [
+        lbl("lbl_drill_mode", "G-CODE", mins=(260, 56), maxs=(260, 56)),
+        lbl("lbl_drill_block", "BLOCK ?", mins=(300, 56), maxs=(300, 56)),
+        lbl("lbl_drill_online", "", mins=(260, 56), maxs=(260, 56)),
+        "stretch",
+    ], spacing=16),
+    L("QHBoxLayout", "lay_drills_ctrl", [
+        btn("btn_drill_manual", "MANUAL\nCONTROL", h=90, w=220, checkable=True),
+        btn("btn_drill_block_down", "BLOCK\nDOWN", h=90, w=200),
+        btn("btn_drill_block_up", "BLOCK\nUP", h=90, w=200),
+        btn("btn_drill_all_up", "ALL UP", h=90, w=200),
+        "stretch",
+    ], spacing=16),
+    L("QGridLayout", "grid_drills", drill_buttons, spacing=16),
+    lbl("lbl_drill_note", "Manual control works with the machine off. It ends when you leave this page "
+        "or a program starts. The block will not go down while the router spindle runs."),
+    "stretch",
+    L("QHBoxLayout", "lay_drills_back", [
+        "stretch",
+        btn("btn_drill_back", "BACK TO DEBUG", h=48, w=260),
+    ]),
+], spacing=16, margins=20))
 
 # -------------------------------------------------------------- Config page
 CFG_FIELDS = (
@@ -469,7 +499,7 @@ tabs = box("QFrame", "frame_tabs", L("QHBoxLayout", "lay_tabs", [
 
 stack = ET.Element("widget", {"class": "QStackedWidget", "name": "stack_pages"})
 for page in (page_run, page_toolpath, page_offsets, page_tools, page_messages, page_config,
-             page_debug):
+             page_debug, page_drills):
     stack.append(page)
 
 strip = box("QFrame", "frame_strip", L("QVBoxLayout", "lay_strip", ["stretch"], margins=0),

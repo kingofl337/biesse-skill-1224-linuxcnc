@@ -4850,6 +4850,586 @@ SETTINGS</string>
                             </property>
                           </widget>
                         </item>
+                        <item>
+                          <widget class="QPushButton" name="btn_debug_drills">
+                            <property name="minimumSize">
+                              <size>
+                                <width>220</width>
+                                <height>48</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>220</width>
+                                <height>48</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>DRILL BANK</string>
+                            </property>
+                          </widget>
+                        </item>
+                      </layout>
+                    </item>
+                  </layout>
+                </widget>
+                <widget class="QWidget" name="page_drills">
+                  <layout class="QVBoxLayout" name="lay_page_drills">
+                    <property name="spacing">
+                      <number>16</number>
+                    </property>
+                    <property name="leftMargin">
+                      <number>20</number>
+                    </property>
+                    <property name="topMargin">
+                      <number>20</number>
+                    </property>
+                    <property name="rightMargin">
+                      <number>20</number>
+                    </property>
+                    <property name="bottomMargin">
+                      <number>20</number>
+                    </property>
+                    <item>
+                      <widget class="QLabel" name="lbl_drills_title">
+                        <property name="text">
+                          <string>Drill Bank</string>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <layout class="QHBoxLayout" name="lay_drills_status">
+                        <property name="spacing">
+                          <number>16</number>
+                        </property>
+                        <property name="leftMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="topMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="rightMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="bottomMargin">
+                          <number>0</number>
+                        </property>
+                        <item>
+                          <widget class="QLabel" name="lbl_drill_mode">
+                            <property name="minimumSize">
+                              <size>
+                                <width>260</width>
+                                <height>56</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>260</width>
+                                <height>56</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>G-CODE</string>
+                            </property>
+                          </widget>
+                        </item>
+                        <item>
+                          <widget class="QLabel" name="lbl_drill_block">
+                            <property name="minimumSize">
+                              <size>
+                                <width>300</width>
+                                <height>56</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>300</width>
+                                <height>56</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>BLOCK ?</string>
+                            </property>
+                          </widget>
+                        </item>
+                        <item>
+                          <widget class="QLabel" name="lbl_drill_online">
+                            <property name="minimumSize">
+                              <size>
+                                <width>260</width>
+                                <height>56</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>260</width>
+                                <height>56</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string />
+                            </property>
+                          </widget>
+                        </item>
+                        <item>
+                          <spacer name="sp_lay_drills_status_9">
+                            <property name="orientation">
+                              <enum>Qt::Horizontal</enum>
+                            </property>
+                            <property name="sizeType">
+                              <enum>QSizePolicy::Expanding</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                              <size>
+                                <width>20</width>
+                                <height>20</height>
+                              </size>
+                            </property>
+                          </spacer>
+                        </item>
+                      </layout>
+                    </item>
+                    <item>
+                      <layout class="QHBoxLayout" name="lay_drills_ctrl">
+                        <property name="spacing">
+                          <number>16</number>
+                        </property>
+                        <property name="leftMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="topMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="rightMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="bottomMargin">
+                          <number>0</number>
+                        </property>
+                        <item>
+                          <widget class="QPushButton" name="btn_drill_manual">
+                            <property name="minimumSize">
+                              <size>
+                                <width>220</width>
+                                <height>90</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>220</width>
+                                <height>90</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>MANUAL
+CONTROL</string>
+                            </property>
+                            <property name="checkable">
+                              <bool>true</bool>
+                            </property>
+                          </widget>
+                        </item>
+                        <item>
+                          <widget class="QPushButton" name="btn_drill_block_down">
+                            <property name="minimumSize">
+                              <size>
+                                <width>200</width>
+                                <height>90</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>200</width>
+                                <height>90</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>BLOCK
+DOWN</string>
+                            </property>
+                          </widget>
+                        </item>
+                        <item>
+                          <widget class="QPushButton" name="btn_drill_block_up">
+                            <property name="minimumSize">
+                              <size>
+                                <width>200</width>
+                                <height>90</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>200</width>
+                                <height>90</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>BLOCK
+UP</string>
+                            </property>
+                          </widget>
+                        </item>
+                        <item>
+                          <widget class="QPushButton" name="btn_drill_all_up">
+                            <property name="minimumSize">
+                              <size>
+                                <width>200</width>
+                                <height>90</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>200</width>
+                                <height>90</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>ALL UP</string>
+                            </property>
+                          </widget>
+                        </item>
+                        <item>
+                          <spacer name="sp_lay_drills_ctrl_10">
+                            <property name="orientation">
+                              <enum>Qt::Horizontal</enum>
+                            </property>
+                            <property name="sizeType">
+                              <enum>QSizePolicy::Expanding</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                              <size>
+                                <width>20</width>
+                                <height>20</height>
+                              </size>
+                            </property>
+                          </spacer>
+                        </item>
+                      </layout>
+                    </item>
+                    <item>
+                      <layout class="QGridLayout" name="grid_drills">
+                        <property name="spacing">
+                          <number>16</number>
+                        </property>
+                        <property name="leftMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="topMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="rightMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="bottomMargin">
+                          <number>0</number>
+                        </property>
+                        <item row="0" column="0">
+                          <widget class="QPushButton" name="btn_drill_1">
+                            <property name="minimumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>DRILL
+1</string>
+                            </property>
+                            <property name="checkable">
+                              <bool>true</bool>
+                            </property>
+                          </widget>
+                        </item>
+                        <item row="0" column="1">
+                          <widget class="QPushButton" name="btn_drill_2">
+                            <property name="minimumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>DRILL
+2</string>
+                            </property>
+                            <property name="checkable">
+                              <bool>true</bool>
+                            </property>
+                          </widget>
+                        </item>
+                        <item row="0" column="2">
+                          <widget class="QPushButton" name="btn_drill_3">
+                            <property name="minimumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>DRILL
+3</string>
+                            </property>
+                            <property name="checkable">
+                              <bool>true</bool>
+                            </property>
+                          </widget>
+                        </item>
+                        <item row="0" column="3">
+                          <widget class="QPushButton" name="btn_drill_4">
+                            <property name="minimumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>DRILL
+4</string>
+                            </property>
+                            <property name="checkable">
+                              <bool>true</bool>
+                            </property>
+                          </widget>
+                        </item>
+                        <item row="0" column="4">
+                          <widget class="QPushButton" name="btn_drill_5">
+                            <property name="minimumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>DRILL
+5</string>
+                            </property>
+                            <property name="checkable">
+                              <bool>true</bool>
+                            </property>
+                          </widget>
+                        </item>
+                        <item row="1" column="0">
+                          <widget class="QPushButton" name="btn_drill_6">
+                            <property name="minimumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>DRILL
+6</string>
+                            </property>
+                            <property name="checkable">
+                              <bool>true</bool>
+                            </property>
+                          </widget>
+                        </item>
+                        <item row="1" column="1">
+                          <widget class="QPushButton" name="btn_drill_7">
+                            <property name="minimumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>DRILL
+7</string>
+                            </property>
+                            <property name="checkable">
+                              <bool>true</bool>
+                            </property>
+                          </widget>
+                        </item>
+                        <item row="1" column="2">
+                          <widget class="QPushButton" name="btn_drill_8">
+                            <property name="minimumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>DRILL
+8</string>
+                            </property>
+                            <property name="checkable">
+                              <bool>true</bool>
+                            </property>
+                          </widget>
+                        </item>
+                        <item row="1" column="3">
+                          <widget class="QPushButton" name="btn_drill_9">
+                            <property name="minimumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>DRILL
+9</string>
+                            </property>
+                            <property name="checkable">
+                              <bool>true</bool>
+                            </property>
+                          </widget>
+                        </item>
+                        <item row="1" column="4">
+                          <widget class="QPushButton" name="btn_drill_10">
+                            <property name="minimumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>150</width>
+                                <height>120</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>DRILL
+10</string>
+                            </property>
+                            <property name="checkable">
+                              <bool>true</bool>
+                            </property>
+                          </widget>
+                        </item>
+                      </layout>
+                    </item>
+                    <item>
+                      <widget class="QLabel" name="lbl_drill_note">
+                        <property name="text">
+                          <string>Manual control works with the machine off. It ends when you leave this page or a program starts. The block will not go down while the router spindle runs.</string>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <spacer name="sp_lay_page_drills_11">
+                        <property name="orientation">
+                          <enum>Qt::Vertical</enum>
+                        </property>
+                        <property name="sizeType">
+                          <enum>QSizePolicy::Expanding</enum>
+                        </property>
+                        <property name="sizeHint" stdset="0">
+                          <size>
+                            <width>20</width>
+                            <height>20</height>
+                          </size>
+                        </property>
+                      </spacer>
+                    </item>
+                    <item>
+                      <layout class="QHBoxLayout" name="lay_drills_back">
+                        <property name="spacing">
+                          <number>6</number>
+                        </property>
+                        <property name="leftMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="topMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="rightMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="bottomMargin">
+                          <number>0</number>
+                        </property>
+                        <item>
+                          <spacer name="sp_lay_drills_back_6">
+                            <property name="orientation">
+                              <enum>Qt::Horizontal</enum>
+                            </property>
+                            <property name="sizeType">
+                              <enum>QSizePolicy::Expanding</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                              <size>
+                                <width>20</width>
+                                <height>20</height>
+                              </size>
+                            </property>
+                          </spacer>
+                        </item>
+                        <item>
+                          <widget class="QPushButton" name="btn_drill_back">
+                            <property name="minimumSize">
+                              <size>
+                                <width>260</width>
+                                <height>48</height>
+                              </size>
+                            </property>
+                            <property name="maximumSize">
+                              <size>
+                                <width>260</width>
+                                <height>48</height>
+                              </size>
+                            </property>
+                            <property name="text">
+                              <string>BACK TO DEBUG</string>
+                            </property>
+                          </widget>
+                        </item>
                       </layout>
                     </item>
                   </layout>

@@ -3,6 +3,7 @@
 o<drill_head_up> sub
 M65 P0
 M68 E0 Q0
+M68 E1 Q0
 M66 P1 L3 Q5
 o10 if [#5399 LT 0]
   (abort, M11: drill block not up within 5 s - check air and sensor SB1S21)
