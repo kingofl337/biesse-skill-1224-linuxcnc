@@ -127,6 +127,23 @@ Since firmware v3.9.3, `nyx.0.servo-MM.in-00/01/02` = drive **P-OT / N-OT / DEC*
   or the spindle keeps running if LinuxCNC/CAN dies; (3) choose the data set; (4) mains power is
   switched separately – the drive runs on 24 V control power until then.
 
+## Machine I/O and drill block over CAN (2026-12-22)
+
+- Biesse I/O channel CH0 is joined onto can0 with the VFD (CANable termination OFF, it sits mid-bus).
+  Nodes: 3/4/5 CC201 inputs, 8 "P75" spindle head, 11 SMC EX260 valves (AL4 A21), 13 SMC SY3000 (A23), 91 VFD.
+- `biesse_io.py` (read-only) publishes named `io.*` input pins. Removed from the machine: CR1 tool magazine,
+  suction box, panel ejector / LH loading supports - their pins are meaningless.
+- `biesse_valves.py` drives the drill block (BH10 boring unit 1) on node 11: up/down O.335/O.334 (outputs 32/31,
+  double solenoid) and drills 1-10 O.324-O.333 (outputs 21-30). It sets the SMC heartbeat watchdog (outputs off
+  on loss), keeps all coils off with the machine off, raises the block with the machine on, and refuses to
+  lower it while the router spindle runs.
+- **Drill tools T21-T30 = drills 1-10** (M6 remap, `nc_subs/toolchange.ngc`): lowers that drill valve and the
+  block, waits for the DOWN sensor; any other tool raises the block. `M10` / `M11` = block down / up by hand.
+  Tested on the machine 2026-12-22. Drill X/Y/Z offsets in tool.tbl are still 0 - measure them.
+- **Drill motor not wired.** The same inverter feeds the spindle (SA1K1, O.13 - jumpered now) and the drill
+  motor (SB1K1, O.14). Never close both: do not jumper O.14 while O.13 is jumpered. Plan: LinuxCNC switches
+  both contactors, interlocked, with the drive stopped, and selects the data set (ds2 likely the drill motor).
+
 ## Operating gotchas
 
 - **Restarting LinuxCNC remotely:** `pkill -9 -f "^/usr/bin/python3 /usr/bin/qtvcp"`, wait for `milltask` to
