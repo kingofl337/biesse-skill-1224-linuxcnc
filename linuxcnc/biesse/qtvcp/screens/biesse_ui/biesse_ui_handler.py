@@ -53,7 +53,17 @@ DEBUG_PINS = (
     + ["vfd.%s" % p for p in ("online", "statusword", "running", "fault", "fault-code", "warning",
                                "warnings", "remote", "at-speed", "inputs", "data-set", "speed-rpm",
                                "speed-cmd", "frequency", "current", "voltage", "power", "torque",
-                               "dc-bus", "error-count")])
+                               "dc-bus", "error-count")]
+    + ["io.online", "io.error-count"]
+    + ["io.n%d.raw" % n for n in (3, 4, 5, 8)]
+    + ["io." + p for p in ("spindle-collet-locked", "magazine-home", "magazine-tool-present",
+                            "magazine-cover-open", "boring-unit-up", "boring-unit-down",
+                            "suction-box-step", "suction-box-up", "presser",
+                            "ejector1-low", "ejector1-high", "ejector2-low", "ejector2-high",
+                            "suction-cup-high", "vacuum-ok",
+                            "spindle-locked", "spindle-thermal", "spindle-fan",
+                            "spindle-locked-present", "spindle-released",
+                            "n8.analog-0", "n8.analog-1")])
 # RUN page spindle row: VFD state from the statusword (DS402, Bonfiglioli ACT)
 VFD_STATE_STYLE = {"running": "color: #7be08f;", "fault": "color: #ff6b6b;", "offline": "color: #6f8a6a;"}
 # spindle kW against the machine's supply ([SPINDLE_VFD] POWER_WARN_KW / POWER_ALARM_KW /

@@ -133,3 +133,8 @@ net spindle-rpm-cmd  spindle.0.speed-out-abs => vfd.speed-cmd-rpm
 net spindle-rps-fb   vfd.speed-fb-rps        => spindle.0.speed-in
 net spindle-at-speed vfd.at-speed            => spindle.0.at-speed
 net spindle-fault    vfd.alarm               => spindle.0.amp-fault-in
+
+#-------- machine I/O on the CAN bus (Biesse CH0: CC201 inputs, P75 spindle head), READ-ONLY --------
+# biesse_io.py publishes io.* pins from the DS401 input modules (nodes 3, 4, 5, 8). It never writes,
+# so the SMC valve interfaces (nodes 11, 13) stay off. Names: schematic I/O lists 10005-10008.
+loadusr -Wn io python3 biesse_io.py
