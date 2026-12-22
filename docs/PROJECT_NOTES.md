@@ -79,10 +79,12 @@ Since firmware v3.9.3, `nyx.0.servo-MM.in-00/01/02` = drive **P-OT / N-OT / DEC*
 
 | Axis | Home switch | Search / latch / final (mm/s) | Index | HOME_OFFSET | HOME |
 |---|---|---|---|---|---|
-| Z | `servo-03.in-02`, TRUE above Z ≈ −21.0 | +20 / **+1 (up)** / 5 | 2.2 mm above the edge | −18.771 | 0 |
-| Y | `servo-02.in-02`, TRUE below Y ≈ −1713.7 | −60 / +1 / 30 | 5.89 mm past the release | −1704.1 | −1724 |
-| X1+X2 | shared cam on `servo-00.in-02`, TRUE above X ≈ −25.6 | +60 / −1 / 30 | X1's, 6.14 mm past the release | −35.36 | 0 |
+| Z | `servo-03.in-02`, TRUE above Z ≈ −21.0 | +20 / **+2 (up)** / 5 | 2.2 mm above the edge | −18.771 | 0 |
+| Y | `servo-02.in-02`, TRUE below Y ≈ −1713.7 | −60 / +2 / 30 | 5.89 mm past the release | −1704.1 | −1724 |
+| X1+X2 | shared cam on `servo-00.in-02`, TRUE above X ≈ −25.6 | +60 / −2 / 30 | X1's, 6.14 mm past the release | −35.36 | 0 |
 
+- **Latch speed 2 mm/s** since 2026-12-22 (was 1): two homings caught the same index on every axis, X2 vs X1
+  repeated within 0.006 mm, ~4 s faster. Not yet confirmed with a dial indicator.
 - **Z latch must be upward.** A downward index search from the switch latched a *false* index 2.7 mm away
   (frame 15 mm off, Z stalled at the top). Possible nyx index/direction bug – report to the developer.
 - **X2 follows X1:** X1's `index-enable` drives both joints (`net x-index`) and `[JOINT_1]
