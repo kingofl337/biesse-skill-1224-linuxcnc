@@ -32,6 +32,7 @@ MODULES = {
         "boring-unit-down": (0, 7),          # I.183 +E-SB1S22
     }),
     4: ("AL4 A14 CC201", [(0x6000, 1)], {
+        # suction box: REMOVED from the machine (2026-12-22) - these two pins are meaningless
         "suction-box-step": (0, 0),          # I.192 +E-SA1S16
         "suction-box-up": (0, 1),            # I.193 +E-SA1S15
         "presser": (0, 7),                   # I.199 +E-SA1S30
